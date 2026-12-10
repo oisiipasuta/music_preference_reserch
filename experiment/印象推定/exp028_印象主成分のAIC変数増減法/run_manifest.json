@@ -1,0 +1,17 @@
+{
+  "threshold": 0.8,
+  "n_songs": 60,
+  "n_trials": 2760,
+  "full_components": 3,
+  "full_cumulative_ratio": 0.9049992468373159,
+  "fold_components": [
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "seed": 42,
+  "max_features": null,
+  "regularization": false
+}

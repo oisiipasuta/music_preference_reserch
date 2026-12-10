@@ -1,0 +1,15 @@
+{
+  "n_permutations": 19999,
+  "seed": 20261127,
+  "null": "曲群内での9項目評点ベクトルの交換可能性",
+  "strata_sizes": [
+    15,
+    15,
+    30
+  ],
+  "alpha_reselected": true,
+  "adjustment_family": 738,
+  "adjustment": "Benjamini–Hochberg",
+  "minimum_p": 5e-05,
+  "verification": "観測9項目と置換1件でGridSearchCVと係数・alpha一致"
+}

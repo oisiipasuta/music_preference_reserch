@@ -369,7 +369,7 @@ def extract_acoustic_features_by_segments(file_path, SR=22050, segment_sec=4, to
 SR = 44100
 total_sec = 32
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[1]
 AUDIO_DIR = Path(BASE_DIR / 'music_norm')
 
 # 1. 全体特徴量を計算して保存

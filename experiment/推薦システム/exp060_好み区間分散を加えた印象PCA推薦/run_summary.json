@@ -1,0 +1,128 @@
+{
+  "seed": 20261127,
+  "max_endpoint_error": 0.049994999999999123,
+  "participants": 92,
+  "trials": 2760,
+  "pca_components": [
+    {
+      "fold": 1,
+      "model": "全体のみ",
+      "n_components": 6,
+      "explained": 0.8242761334957861
+    },
+    {
+      "fold": 1,
+      "model": "区間のみ",
+      "n_components": 5,
+      "explained": 0.8078602256921522
+    },
+    {
+      "fold": 1,
+      "model": "結合",
+      "n_components": 12,
+      "explained": 0.8026101203639832
+    },
+    {
+      "fold": 1,
+      "model": "平均結合",
+      "n_components": 10,
+      "explained": 0.824489425869255
+    },
+    {
+      "fold": 2,
+      "model": "全体のみ",
+      "n_components": 6,
+      "explained": 0.8243020012276001
+    },
+    {
+      "fold": 2,
+      "model": "区間のみ",
+      "n_components": 5,
+      "explained": 0.8116730544320784
+    },
+    {
+      "fold": 2,
+      "model": "結合",
+      "n_components": 12,
+      "explained": 0.8044791041474779
+    },
+    {
+      "fold": 2,
+      "model": "平均結合",
+      "n_components": 10,
+      "explained": 0.8250038244614686
+    },
+    {
+      "fold": 3,
+      "model": "全体のみ",
+      "n_components": 6,
+      "explained": 0.8242114410786296
+    },
+    {
+      "fold": 3,
+      "model": "区間のみ",
+      "n_components": 5,
+      "explained": 0.8089853029509297
+    },
+    {
+      "fold": 3,
+      "model": "結合",
+      "n_components": 12,
+      "explained": 0.8053648053771716
+    },
+    {
+      "fold": 3,
+      "model": "平均結合",
+      "n_components": 10,
+      "explained": 0.8256199724091784
+    },
+    {
+      "fold": 4,
+      "model": "全体のみ",
+      "n_components": 6,
+      "explained": 0.8245297307695626
+    },
+    {
+      "fold": 4,
+      "model": "区間のみ",
+      "n_components": 5,
+      "explained": 0.8071842246066231
+    },
+    {
+      "fold": 4,
+      "model": "結合",
+      "n_components": 12,
+      "explained": 0.8029250612449599
+    },
+    {
+      "fold": 4,
+      "model": "平均結合",
+      "n_components": 10,
+      "explained": 0.8237770703775739
+    },
+    {
+      "fold": 5,
+      "model": "全体のみ",
+      "n_components": 6,
+      "explained": 0.8244930037551305
+    },
+    {
+      "fold": 5,
+      "model": "区間のみ",
+      "n_components": 5,
+      "explained": 0.803360149990753
+    },
+    {
+      "fold": 5,
+      "model": "結合",
+      "n_components": 12,
+      "explained": 0.8045338173123525
+    },
+    {
+      "fold": 5,
+      "model": "平均結合",
+      "n_components": 10,
+      "explained": 0.8252220075193122
+    }
+  ]
+}

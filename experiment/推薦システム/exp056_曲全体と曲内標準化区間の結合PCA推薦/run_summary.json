@@ -1,0 +1,11 @@
+{
+  "seed": 20261127,
+  "max_endpoint_error": 0.049994999999999123,
+  "participants": 92,
+  "trials": 2760,
+  "pca_components": {
+    "全体のみ": 4,
+    "区間のみ": 6,
+    "結合": 9
+  }
+}

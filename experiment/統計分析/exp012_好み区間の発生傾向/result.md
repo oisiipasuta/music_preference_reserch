@@ -18,3 +18,5 @@
 ## 曲別の押下回数
 
 共通曲15曲の押下履歴に記録された全2,659回を、再生時刻の1秒ごとに曲別に集計した。[曲別の押下回数ヒストグラム](pictures/press_count_histogram.png)
+
+[メロディの進行型を表示した曲別押下回数ヒストグラム](pictures/press_count_histogram_melody_types.png)（集計値は元の図と同じ）。

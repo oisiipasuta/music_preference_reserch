@@ -1,0 +1,36 @@
+library(ggplot2)
+source('src/common_song_trials.R')
+out <- 'experiment/統計分析/exp067_最大4秒窓の音響主成分と印象'
+labels <- c(bright_dark='明るい／暗い',smooth_rough='滑らか／粗い',rich_thin='豊か／貧弱',clear_muddy='澄んだ／濁った',intense_calm='激しい／穏やか',heavy_light='重い／軽い',soft_hard='柔らかい／硬い',thick_thin='厚い／薄い',like_dislike='好き／嫌い')
+t <- subset(read_common_song_trials(names(labels)),has_press=='TRUE')
+t[names(labels)] <- lapply(t[names(labels)],as.numeric)
+w <- read.csv('datas/acoustic_features_sliding_max4sec_step0_1sec.csv',fileEncoding='UTF-8-BOM')
+w <- subset(w,startsWith(source_path,'music_wav/common/'))
+w$song <- tools::file_path_sans_ext(basename(w$source_path))
+features <- setdiff(names(w),c('filename','source_path','window_start_sec','window_end_sec','window_sec','song'))
+stopifnot(!anyDuplicated(w[c('song','window_end_sec')]),all(t$song %in% w$song))
+ix <- vapply(seq_len(nrow(t)),function(i) {j <- which(w$song==t$song[i]); j[which.min(abs(w$window_end_sec[j]-t$selected_segment_end_sec[i]))]},integer(1))
+err <- pmax(abs(w$window_end_sec[ix]-t$selected_segment_end_sec),abs(w$window_start_sec[ix]-t$selected_segment_start_sec))
+stopifnot(max(err)<=.050001,all(is.finite(as.matrix(w[ix,features]))))
+x <- as.matrix(w[ix,features]); s <- apply(x,2,sd); dropped <- features[s<1e-12]; x <- x[,s>=1e-12,drop=FALSE]
+pca <- prcomp(x,center=TRUE,scale.=TRUE); variance <- pca$sdev^2/sum(pca$sdev^2); k <- which(cumsum(variance)>=.8)[1]
+scores <- pca$x[,seq_len(k),drop=FALSE]
+for(j in seq_len(k)) {i <- which.max(abs(pca$rotation[,j])); if(pca$rotation[i,j]<0) scores[,j] <- -scores[,j]}
+impression <- as.matrix(t[names(labels)])
+raw <- cor(scores,impression,method='spearman')
+ranked <- apply(cbind(scores,impression),2,rank,ties.method='average')
+resid <- qr.resid(qr(model.matrix(~factor(participant_id)+factor(song_id),t)),ranked)
+adj <- cor(resid[,colnames(scores),drop=FALSE],resid[,names(labels),drop=FALSE])
+mk <- function(a,method) {d<-expand.grid(component=rownames(a),rating=colnames(a),stringsAsFactors=FALSE); data.frame(method=method,d,correlation=as.vector(a),n=nrow(t),statistic=NA_real_,p_value=NA_real_)}
+res <- rbind(mk(raw,'単純な順位相関'),mk(adj,'参加者・楽曲を調整した順位相関'))
+write.csv(res,file.path(out,'statistics.csv'),row.names=FALSE,na='')
+load <- cor(x,scores); write.csv(data.frame(feature=rownames(load),load),file.path(out,'主成分と特徴量の相関.csv'),row.names=FALSE)
+write.csv(data.frame(component=colnames(pca$x),variance=variance,cumulative=cumsum(variance)),file.path(out,'寄与率.csv'),row.names=FALSE)
+res$component <- factor(res$component,levels=rev(colnames(scores))); res$rating <- factor(res$rating,levels=names(labels)); res$method <- factor(res$method,levels=c('単純な順位相関','参加者・楽曲を調整した順位相関'))
+heat <- ggplot(res,aes(rating,component,fill=correlation))+geom_tile(color='white')+geom_text(aes(label=sprintf('%.2f',correlation)),size=3.3)+facet_wrap(~method,ncol=1)+scale_x_discrete(labels=labels,position='top')+scale_fill_gradient2(low='#28628e',mid='white',high='#b44232',limits=c(-1,1),name='相関係数')+labs(title='好み区間の音響主成分と楽曲全体の印象',subtitle=sprintf('最大4秒窓・共通15曲・押下あり%d試行・%d主成分（累積寄与率%.1f%%）',nrow(t),k,100*sum(variance[seq_len(k)])),x=NULL,y=NULL,caption='調整後：順位化した主成分得点と評定から、参加者と楽曲の加算的な差を除いた相関。\n評定の正負は記録値の増減。主成分の符号は任意。探索的記述であり検定は行わない。')+theme_minimal(base_family='Hiragino Sans',base_size=12)+theme(plot.title=element_text(face='bold'),axis.text.x=element_text(angle=35,hjust=0),panel.grid=element_blank(),strip.text=element_text(face='bold'),legend.position='bottom',plot.caption=element_text(hjust=0))
+ggsave(file.path(out,'pictures','主成分と印象の相関.png'),heat,device=ragg::agg_png,width=13,height=max(6,3+k*.7),dpi=160,bg='white')
+ld <- do.call(rbind,lapply(seq_len(k),function(j){z<-data.frame(feature=rownames(load),value=load[,j],component=colnames(scores)[j]); z[order(-abs(z$value)),][1:min(8,nrow(z)),]})); ld$label <- paste(ld$component,ld$feature,sep='：'); ld$label <- factor(ld$label,levels=rev(ld$label))
+p <- ggplot(ld,aes(value,label,fill=value))+geom_col()+facet_wrap(~component,scales='free_y',ncol=2)+scale_y_discrete(labels=function(z) sub('^.*：','',z))+scale_fill_gradient2(low='#28628e',mid='white',high='#b44232',limits=c(-1,1),guide='none')+labs(title='音響主成分と元の特徴量の相関',subtitle='各主成分で相関の絶対値が大きい上位8特徴量',x='相関係数',y=NULL,caption='同じ試行で求めた記述的な相関。主成分の符号は任意。')+theme_minimal(base_family='Hiragino Sans',base_size=11)+theme(plot.title=element_text(face='bold'),strip.text=element_text(face='bold'),plot.caption=element_text(hjust=0))
+ggsave(file.path(out,'pictures','主成分と音響特徴量の相関.png'),p,device=ragg::agg_png,width=12,height=max(6,ceiling(k/2)*3),dpi=160,bg='white')
+cat(sprintf('試行=%d 参加者=%d 曲=%d 特徴量=%d 除外=%s 主成分=%d 寄与率=%.4f 最大誤差=%.6f\n',nrow(t),length(unique(t$participant_id)),length(unique(t$song)),ncol(x),paste(dropped,collapse=','),k,sum(variance[seq_len(k)]),max(err)))
+print(res[order(-abs(res$correlation)),][1:8,])
